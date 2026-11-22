@@ -11,14 +11,16 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.innovaid.subscriptionmanager.security.JwtAuthenticationFilter;
 
+
+
 @Configuration 
 @EnableWebSecurity
 public class SecurityConfig {
 
-  private final JwtAuthenticationFilter jwtAuthenticationFilter;
+  private final ApiKeyFilter apiKeyFilter;
 
-  public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
-    this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+  public SecurityConfig(ApiKeyFilter apiKeyFilter) {
+    this.apiKeyFilter = apiKeyFilter;
   }
 
   @Bean
@@ -30,10 +32,10 @@ public class SecurityConfig {
         )
         .authorizeHttpRequests(auth -> auth
           // "/api/subscriptions" og "/error" skal FJERNES ved final release. KUN til testing!
-            .requestMatchers("/api/auth/**", "/api/subscriptions/**", "/error", "/api/product/**").permitAll() // Public login/register endpoints
+            .requestMatchers( "/error").permitAll() // Public login/register endpoints
             .anyRequest().authenticated())
         // Insert your custom token filter before the standard authentication filter
-        .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        .addFilterBefore(apiKeyFilter, UsernamePasswordAuthenticationFilter.class);
 
     return http.build();
   }

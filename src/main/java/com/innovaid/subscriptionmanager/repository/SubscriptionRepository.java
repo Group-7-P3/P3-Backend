@@ -8,6 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -90,13 +91,34 @@ public class SubscriptionRepository {
     public Boolean isSubscriptionExpired(int licenseKey){
         Subscription subscription = getSubscription(licenseKey);
         boolean expired;
-        if (LocalDate.now().isAfter(subscription.getExpiresAt())){
+        if (LocalDate.now(ZoneId.of("Europe/Copenhagen")).isAfter(subscription.getExpiresAt())){
             expired = true;
         }
         else {
             expired = false;
         }
         return expired; 
+    }
+
+    public boolean isSubscriptionUnderMaxDevices(int licenseKey){
+
+        Subscription subscription = getSubscription(licenseKey);
+
+        boolean under = false;
+
+        int count = jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM subscription_to_product " +
+            "JOIN product ON subscription_to_product.serial_number = product.serial_number " +
+            "WHERE subscription_to_product.license_key = ? AND product.status='active'",
+            Integer.class,
+            licenseKey
+        );
+
+        if (count < subscription.getType().getMaxDevices()){
+            under = true;
+        }
+
+        return under;
     }
 
     // Looper over alle subscriptions på en userId og samler dem i en liste.
