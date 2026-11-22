@@ -40,11 +40,23 @@ public class ProductRepository {
         return product;
     }
 
-    public void updateProductStatus(int serialNumber, ProductStatusType status){
-        jdbcTemplate.update(
-            "UPDATE product SET status = ?::product_status WHERE serial_number = ?",
+    public Product getProduct(int serialNumber){
+        Product product = 
+        jdbcTemplate.queryForObject(
+            "SELECT * FROM product WHERE serial_number = ?",
+            this::productRowMapper,
+            serialNumber
+        );
+        return product;
+    }
+
+    public int updateProductStatus(int serialNumber, ProductStatusType status){
+        // jdbcTemplate.update returner mængden af updaterede rækker. Vi forsøger at fange når den opdaterer 0 rækker.
+        int updatedRows = jdbcTemplate.update(
+            "UPDATE product SET status = ?::product_status, updated_at = now() WHERE serial_number = ?",
             status.getDbProductStatusType(),
             serialNumber
         );
+        return updatedRows;
     }
 }
