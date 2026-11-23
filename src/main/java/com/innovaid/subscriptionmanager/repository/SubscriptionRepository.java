@@ -21,6 +21,10 @@ public class SubscriptionRepository {
     // Har ingen fucking ide hvad det her gør, men jdbc kræver at det er der
     private final JdbcTemplate jdbcTemplate;
 
+    public SubscriptionRepository(JdbcTemplate jdbcTemplate){
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
     // Custom Row-til-object mapper
     // Laver et subscription object og putter alle elementerne fre row'et ind i objektet.
     private Subscription subscriptionRowMapper (ResultSet rs, int rowNum) throws SQLException {
@@ -36,9 +40,7 @@ public class SubscriptionRepository {
         return subscription;
     }
 
-    public SubscriptionRepository(JdbcTemplate jdbcTemplate){
-        this.jdbcTemplate = jdbcTemplate;
-    }
+    
 
     public void saveSubscription(CreateSubscriptionRequest subscriptionRequest){
         jdbcTemplate.update(
