@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
+import com.innovaid.subscriptionmanager.model.AssignProductRequest;
 import com.innovaid.subscriptionmanager.model.CreateSubscriptionRequest;
 import com.innovaid.subscriptionmanager.model.Subscription;
 import com.innovaid.subscriptionmanager.repository.SubscriptionRepository;
@@ -33,8 +34,9 @@ public class SubscriptionController {
 
     // @Valid checker om request body's værdier passer ind i CreateSubscriptionRequest recorden. Ellers rejecter den.
     @PostMapping
-    public void createSubscription(@Valid @RequestBody CreateSubscriptionRequest subscriptionRequest ){
-        subscriptionRepository.saveSubscription(subscriptionRequest);
+    public Subscription createSubscription(@Valid @RequestBody CreateSubscriptionRequest subscriptionRequest ){
+        Subscription subscription = subscriptionRepository.saveSubscription(subscriptionRequest);
+        return subscription;
     }
 
     @GetMapping("/{licenseKey}")
@@ -69,12 +71,19 @@ public class SubscriptionController {
     }
 
     // Product til subscription assigner
-    @PostMapping("/{licenseKey}/assignProduct")
-    public void assignProduct(@PathVariable int licenseKey, @RequestParam int serialNumber){
+
+    /**
+     * Creates an entry in the subscription_to_product table, linking a serialNumber to a licenseKey.
+     * @param assignmentRequest asdadsa
+     * 
+     */
+
+    @PostMapping("/assign-product")
+    public void assignProduct(@Valid @RequestBody AssignProductRequest assignmentRequest){
         // Check om subscription er udløbet
         boolean expired;
         try {
-            expired = subscriptionRepository.isSubscriptionExpired(licenseKey);
+            expired = subscriptionRepository.isSubscriptionExpired(assignmentRequest.licenseKey());
         }
         catch (EmptyResultDataAccessException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Could not find the license key in database");
@@ -84,17 +93,17 @@ public class SubscriptionController {
         }
 
         // Check om license key og serial number allerede er linked
-        if (subscriptionRepository.isLicenseKeyAndSerialNumberLinked(licenseKey, serialNumber) == true){
+        if (subscriptionRepository.isLicenseKeyAndSerialNumberLinked(assignmentRequest.licenseKey(), assignmentRequest.serialNumber()) == true){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This license key and serial number are already linked");
         }
 
         // Check om serial number allerede er linked
-        if (subscriptionRepository.isSerialNumberLinked(serialNumber) == true){
+        if (subscriptionRepository.isSerialNumberLinked(assignmentRequest.serialNumber()) == true){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This serial number is already linked to a license");
         }
 
         try {
-            subscriptionRepository.assignProduct(licenseKey, serialNumber);
+            subscriptionRepository.assignProduct(assignmentRequest.licenseKey(), assignmentRequest.serialNumber());
         }
 
         // Håndterer det meget usandsynlige edge case af to assignments af de samme produkt og licens key bliver sendt på præcis samme tid.

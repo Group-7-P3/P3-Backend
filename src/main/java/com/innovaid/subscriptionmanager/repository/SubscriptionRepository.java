@@ -7,7 +7,7 @@ import com.innovaid.subscriptionmanager.model.SubscriptionType;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -32,24 +32,25 @@ public class SubscriptionRepository {
         subscription.setLicenseKey(rs.getInt("license_key"));
         subscription.setUserId(rs.getInt("user_id"));
         subscription.setType(SubscriptionType.getTypeFromString(rs.getString("type")));
-        subscription.setMaxDevices(rs.getInt("max_devices"));
-        subscription.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
-        subscription.setUpdatedAt(rs.getObject("updated_at", LocalDateTime.class));
+        subscription.setCreatedAt(rs.getObject("created_at", OffsetDateTime.class));
+        subscription.setUpdatedAt(rs.getObject("updated_at", OffsetDateTime.class));
         subscription.setExpiresAt(rs.getObject("expires_at", LocalDate.class));
-        subscription.setAutoRenew(rs.getBoolean("auto_renew"));
+        subscription.setCustomerId(rs.getInt("customer_id"));
         return subscription;
     }
 
     
 
-    public void saveSubscription(CreateSubscriptionRequest subscriptionRequest){
-        jdbcTemplate.update(
-            "INSERT INTO subscription (user_id, type, expires_at, auto_renew) VALUES (?, ?::subscription_type, ?, ?)",
+    public Subscription saveSubscription(CreateSubscriptionRequest subscriptionRequest){
+        Subscription subscription = jdbcTemplate.queryForObject(
+            "INSERT INTO subscription (user_id, type, expires_at, customer_id) VALUES (?, ?::subscription_type, ?, ?) RETURNING *",
+            this::subscriptionRowMapper,
             subscriptionRequest.userId(),
             subscriptionRequest.type().getDbTypeValue(),
             subscriptionRequest.expiresAt(),
-            subscriptionRequest.autoRenew()
+            subscriptionRequest.customerId()
         );
+        return subscription;
     }
 
     public void assignProduct(int licenseKey, int serialNumber){
@@ -59,8 +60,6 @@ public class SubscriptionRepository {
             serialNumber
         );
     }
-
-    
 
     public boolean isSerialNumberLinked(int serialNumber){
         boolean exists = jdbcTemplate.queryForObject(

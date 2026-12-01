@@ -4,7 +4,7 @@ import com.innovaid.subscriptionmanager.model.Product;
 import com.innovaid.subscriptionmanager.model.ProductStatusType;
 
 import java.sql.ResultSet;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.sql.SQLException;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -27,8 +27,8 @@ public class ProductRepository {
         Product product = new Product();
         product.setSerialNumber(rs.getInt("serial_number"));
         product.setStatusType(ProductStatusType.getTypeFromString(rs.getString("status")));
-        product.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
-        product.setUpdatedAt(rs.getObject("updated_at", LocalDateTime.class));
+        product.setCreatedAt(rs.getObject("created_at", OffsetDateTime.class));
+        product.setUpdatedAt(rs.getObject("updated_at", OffsetDateTime.class));
         return product;
     }
 

@@ -1,7 +1,7 @@
 package com.innovaid.subscriptionmanager.model;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 
 // Dummy data
@@ -11,29 +11,27 @@ public class Subscription{
     private int userId;
     private SubscriptionType type;
     private int maxDevices;
-    private LocalDateTime createdAt; // 
-    private LocalDateTime updatedAt;
+    private OffsetDateTime createdAt; // 
+    private OffsetDateTime updatedAt;
     private LocalDate expiresAt;
-    private boolean autoRenew;
+    private int customerId;
 
     Subscription(
         int licenseKey,
         int userId,
         SubscriptionType type,
-        int maxDevices,
-        LocalDateTime createdAt,
-        LocalDateTime updatedAt,
+        OffsetDateTime createdAt,
+        OffsetDateTime updatedAt,
         LocalDate expiresAt,
-        boolean autoRenew
+        int customerId
     ){
         this.licenseKey = licenseKey;
         this.userId = userId;
         this.type = type;
-        this.maxDevices = maxDevices;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.expiresAt = expiresAt;
-        this.autoRenew = autoRenew;
+        this.customerId = customerId;
     }
 
     // Parameter-less constructor for setting values with spring
@@ -53,15 +51,11 @@ public class Subscription{
         return this.type;
     }
 
-    public int getMaxDevices(){
-        return this.maxDevices;
-    }
-
-    public LocalDateTime getCreatedAt(){
+    public OffsetDateTime getCreatedAt(){
         return this.createdAt;
     }
 
-    public LocalDateTime getUpdatedAt(){
+    public OffsetDateTime getUpdatedAt(){
         return this.updatedAt;
     }
 
@@ -69,8 +63,8 @@ public class Subscription{
         return this.expiresAt;
     }
 
-    public boolean isAutoRenew(){
-        return this.autoRenew;
+    public int getCustomerId(){
+        return this.customerId;
     }
 
     // Setter functions to keep fields private;
@@ -87,15 +81,11 @@ public class Subscription{
         this.type = type;
     }
 
-    public void setMaxDevices(int maxDevices){
-        this.maxDevices = maxDevices;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt){
+    public void setCreatedAt(OffsetDateTime createdAt){
         this.createdAt = createdAt;
     }
 
-    public void setUpdatedAt(LocalDateTime updatedAt){
+    public void setUpdatedAt(OffsetDateTime updatedAt){
         this.updatedAt = updatedAt;
     }
 
@@ -103,8 +93,8 @@ public class Subscription{
         this.expiresAt = expiresAt;
     }
 
-    public void setAutoRenew(boolean autoRenew){
-        this.autoRenew = autoRenew;
+    public void setCustomerId(int customerId){
+        this.customerId = customerId;
     }
 
 }
