@@ -52,5 +52,4 @@ public class ProductController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "The serial number does not exist (no status was updated)");
         }
     }
-
 }

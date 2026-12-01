@@ -1,7 +1,11 @@
 package com.innovaid.subscriptionmanager.controller;
 
+import java.util.List;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,8 +32,15 @@ public class UserController {
 
     @PostMapping 
     public User createUser(@Valid @RequestBody CreateUserRequest createUserRequest){
-        User user = userRepository.createUser(createUserRequest);
-        return user;
+        try {
+            User user = userRepository.createUser(createUserRequest);
+            return user;
+        }
+        catch (DataIntegrityViolationException e){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Group name does not exist in database");
+        }
+        
+        
     }
 
     @GetMapping("/{id}")
@@ -43,4 +54,9 @@ public class UserController {
         }
     }
 
+    @GetMapping("/groups")
+    public List<String> getGroups(){
+        List<String> groups = userRepository.getGroups();
+        return groups;
+    }
 }

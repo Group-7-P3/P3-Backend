@@ -2,7 +2,8 @@ package com.innovaid.subscriptionmanager.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.util.List;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -22,10 +23,9 @@ public class UserRepository {
     private User userRowMapper(ResultSet rs, int rowNum) throws SQLException {
         User user = new User();
         user.setId(rs.getInt("id"));
-        user.setCustomerId(rs.getInt("customer_id"));
         user.setManagedBy(rs.getString("managed_by"));
-        user.setCreatedAt(rs.getObject("created_at", LocalDateTime.class));
-        user.setUpdatedAt(rs.getObject("updated_at", LocalDateTime.class));
+        user.setCreatedAt(rs.getObject("created_at", OffsetDateTime.class));
+        user.setUpdatedAt(rs.getObject("updated_at", OffsetDateTime.class));
         return user;
     }
 
@@ -40,11 +40,19 @@ public class UserRepository {
 
     public User createUser(CreateUserRequest createUserRequest){
         User user = jdbcTemplate.queryForObject(
-            "INSERT INTO \"user\" (customer_id) VALUES (?) RETURNING *",
+            "INSERT INTO \"user\" (managed_by) VALUES (?) RETURNING *",
             this::userRowMapper,
-            createUserRequest.customerId()
+            createUserRequest.managedBy()
         );
         return user;
+    }
+
+    public List<String> getGroups(){
+        List<String> groups = 
+        jdbcTemplate.queryForList(
+            "SELECT name FROM \"group\"",
+            String.class);
+        return groups;
     }
 
 

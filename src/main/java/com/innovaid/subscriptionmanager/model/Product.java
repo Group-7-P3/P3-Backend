@@ -1,20 +1,20 @@
 package com.innovaid.subscriptionmanager.model;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 import org.springframework.cglib.core.Local;
 
 public class Product {
     private int serialNumber;
     private ProductStatusType statusType;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private OffsetDateTime createdAt;
+    private OffsetDateTime updatedAt;
 
     Product(
         int serialNumber,
         ProductStatusType statusType,
-        LocalDateTime createdAt,
-        LocalDateTime updatedAt
+        OffsetDateTime createdAt,
+        OffsetDateTime updatedAt
     ){
         this.serialNumber = serialNumber;
         this.statusType = statusType;
@@ -32,11 +32,11 @@ public class Product {
         return this.statusType;
     }
 
-    public LocalDateTime getCreatedAt(){
+    public OffsetDateTime getCreatedAt(){
         return this.createdAt;
     }
     
-    public LocalDateTime getUpdatedAt(){
+    public OffsetDateTime getUpdatedAt(){
         return this.updatedAt;
     }
 
@@ -48,11 +48,11 @@ public class Product {
         this.statusType = statusType;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt){
+    public void setCreatedAt(OffsetDateTime createdAt){
         this.createdAt = createdAt;
     }
 
-    public void setUpdatedAt(LocalDateTime updatedAt){
+    public void setUpdatedAt(OffsetDateTime updatedAt){
         this.updatedAt = updatedAt;
     }
 }
