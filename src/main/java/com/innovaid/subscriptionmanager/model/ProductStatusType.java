@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public enum ProductStatusType {
     INACTIVE("inactive"),
     ACTIVE("active"),
-    DEACTIVATED("deactivated");
+    ARCHIVED("archived");
 
     private final String type;
 
