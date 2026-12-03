@@ -17,6 +17,7 @@ import java.util.List;
 
 import com.innovaid.subscriptionmanager.model.AssignProductRequest;
 import com.innovaid.subscriptionmanager.model.CreateSubscriptionRequest;
+import com.innovaid.subscriptionmanager.model.LinkPaymentRequest;
 import com.innovaid.subscriptionmanager.model.Subscription;
 import com.innovaid.subscriptionmanager.repository.SubscriptionRepository;
 
@@ -113,6 +114,18 @@ public class SubscriptionController {
 
         catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Could not find the serial number in database");
+        }
+    }
+
+    @PostMapping("/link-payment")
+    public Subscription linkPayment(@Valid @RequestBody LinkPaymentRequest linkPaymentRequest){
+
+        try {
+            Subscription subscription = subscriptionRepository.linkPayment(linkPaymentRequest.paymentProvider().toLowerCase(), linkPaymentRequest.externalPaymentReference(), linkPaymentRequest.licenseKey());
+            return subscription;
+        }
+        catch (EmptyResultDataAccessException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "License key does not exist");
         }
     }
 }

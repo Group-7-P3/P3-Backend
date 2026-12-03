@@ -9,5 +9,6 @@ public record CreateSubscriptionRequest (
     @NotNull Integer userId,
     @NotNull SubscriptionType type,
     @NotNull @FutureOrPresent LocalDate expiresAt,
-    @NotNull Integer customerId
+    @NotNull Integer customerId,
+    @NotNull Boolean autoRenew
 ){}

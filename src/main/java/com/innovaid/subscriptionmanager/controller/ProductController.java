@@ -27,12 +27,6 @@ public class ProductController {
         this.productRepository = productRepository;
     }
 
-    @PostMapping
-    public Product createProduct(){
-        Product product = productRepository.createProduct();
-        return product;
-    }
-
     @GetMapping("/{serialNumber}")
     public Product getProduct(@PathVariable int serialNumber){
 
@@ -43,6 +37,12 @@ public class ProductController {
         catch (EmptyResultDataAccessException e){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "The serial number does not exist");
         }
+    }
+
+    @PostMapping
+    public Product createProduct(){
+        Product product = productRepository.createProduct();
+        return product;
     }
 
     @PostMapping("/{serialNumber}/updateStatus")

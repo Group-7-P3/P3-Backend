@@ -36,19 +36,22 @@ public class SubscriptionRepository {
         subscription.setUpdatedAt(rs.getObject("updated_at", OffsetDateTime.class));
         subscription.setExpiresAt(rs.getObject("expires_at", LocalDate.class));
         subscription.setCustomerId(rs.getInt("customer_id"));
+        subscription.setAutoRenew(rs.getBoolean("auto_renew"));
+        subscription.setPaymentProvider(rs.getString("payment_provider"));
+        subscription.setExternalPaymentReference(rs.getString("external_payment_reference"));
         return subscription;
     }
 
-    
-
     public Subscription saveSubscription(CreateSubscriptionRequest subscriptionRequest){
         Subscription subscription = jdbcTemplate.queryForObject(
-            "INSERT INTO subscription (user_id, type, expires_at, customer_id) VALUES (?, ?::subscription_type, ?, ?) RETURNING *",
+            "INSERT INTO subscription (user_id, type, expires_at, customer_id, \"auto_renew\") " +
+            "VALUES (?, ?::subscription_type, ?, ?, ?) RETURNING *",
             this::subscriptionRowMapper,
             subscriptionRequest.userId(),
             subscriptionRequest.type().getDbTypeValue(),
             subscriptionRequest.expiresAt(),
-            subscriptionRequest.customerId()
+            subscriptionRequest.customerId(),
+            subscriptionRequest.autoRenew()
         );
         return subscription;
     }
@@ -59,6 +62,17 @@ public class SubscriptionRepository {
             licenseKey,
             serialNumber
         );
+    }
+
+    public Subscription linkPayment(String paymentProvider, String externalPaymentReference, int licenseKey){
+        Subscription subscription = jdbcTemplate.queryForObject(
+            "UPDATE subscription SET payment_provider = ?, external_payment_reference = ? WHERE license_key = ? RETURNING *",
+            this::subscriptionRowMapper,
+            paymentProvider,
+            externalPaymentReference,
+            licenseKey
+        );
+        return subscription;
     }
 
     public boolean isSerialNumberLinked(int serialNumber){
@@ -78,7 +92,6 @@ public class SubscriptionRepository {
         return exists;
     }
 
-    
     public Subscription getSubscription(int licenseKey){
         Subscription subscription = 
         jdbcTemplate.queryForObject(
@@ -102,9 +115,7 @@ public class SubscriptionRepository {
     }
 
     public boolean isSubscriptionUnderMaxDevices(int licenseKey){
-
         Subscription subscription = getSubscription(licenseKey);
-
         boolean under = false;
 
         int count = jdbcTemplate.queryForObject(

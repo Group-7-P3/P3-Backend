@@ -10,11 +10,13 @@ public class Subscription{
     private int licenseKey;
     private int userId;
     private SubscriptionType type;
-    private int maxDevices;
     private OffsetDateTime createdAt; // 
     private OffsetDateTime updatedAt;
     private LocalDate expiresAt;
     private int customerId;
+    private boolean autoRenew;
+    private String paymentProvider;
+    private String externalPaymentReference;
 
     Subscription(
         int licenseKey,
@@ -23,7 +25,10 @@ public class Subscription{
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt,
         LocalDate expiresAt,
-        int customerId
+        int customerId,
+        boolean autoRenew,
+        String paymentProvider,
+        String externalPaymentReference
     ){
         this.licenseKey = licenseKey;
         this.userId = userId;
@@ -32,6 +37,9 @@ public class Subscription{
         this.updatedAt = updatedAt;
         this.expiresAt = expiresAt;
         this.customerId = customerId;
+        this.autoRenew = autoRenew;
+        this.paymentProvider = paymentProvider;
+        this.externalPaymentReference = externalPaymentReference;
     }
 
     // Parameter-less constructor for setting values with spring
@@ -67,6 +75,18 @@ public class Subscription{
         return this.customerId;
     }
 
+    public boolean isAutoRenew(){
+        return this.autoRenew;
+    }
+
+    public String getPaymentProvider(){
+        return this.paymentProvider;
+    }
+
+    public String getExternalPaymentReference(){
+        return this.externalPaymentReference;
+    }
+
     // Setter functions to keep fields private;
 
     public void setLicenseKey(int licenseKey){
@@ -95,6 +115,18 @@ public class Subscription{
 
     public void setCustomerId(int customerId){
         this.customerId = customerId;
+    }
+
+    public void setAutoRenew(boolean autoRenew){
+        this.autoRenew = autoRenew;
+    }
+
+    public void setPaymentProvider(String paymentProvider){
+        this.paymentProvider = paymentProvider;
+    }
+
+    public void setExternalPaymentReference(String externalPaymentReference){
+        this.externalPaymentReference = externalPaymentReference;
     }
 
 }
