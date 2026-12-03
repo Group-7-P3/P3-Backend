@@ -32,10 +32,11 @@ public class ProductRepository {
         return product;
     }
 
-    public Product createProduct(){
+    public Product createProduct(int serialNumber){
         Product product = jdbcTemplate.queryForObject(
-            "INSERT INTO product DEFAULT VALUES RETURNING *",
-            this::productRowMapper
+            "INSERT INTO product (serial_number) VALUES (?) RETURNING *",
+            this::productRowMapper,
+            serialNumber
         );
         return product;
     }

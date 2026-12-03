@@ -1,5 +1,7 @@
 package com.innovaid.subscriptionmanager.model;
 
-public class CreateProductRequest {
-    
-}
+import jakarta.validation.constraints.NotNull;
+
+public record CreateProductRequest(
+    @NotNull Integer serialNumber
+){} 
