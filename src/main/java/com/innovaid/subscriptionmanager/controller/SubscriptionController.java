@@ -18,7 +18,9 @@ import java.util.List;
 import com.innovaid.subscriptionmanager.model.AssignProductRequest;
 import com.innovaid.subscriptionmanager.model.CreateSubscriptionRequest;
 import com.innovaid.subscriptionmanager.model.LinkPaymentRequest;
+import com.innovaid.subscriptionmanager.model.ProductStatusType;
 import com.innovaid.subscriptionmanager.model.Subscription;
+import com.innovaid.subscriptionmanager.repository.ProductRepository;
 import com.innovaid.subscriptionmanager.repository.SubscriptionRepository;
 
 import jakarta.validation.Valid;
@@ -28,16 +30,11 @@ import jakarta.validation.Valid;
 public class SubscriptionController {
 
     private final SubscriptionRepository subscriptionRepository;
+    private final ProductRepository productRepository;
 
-    public SubscriptionController(SubscriptionRepository subscriptionRepository){
+    public SubscriptionController(SubscriptionRepository subscriptionRepository, ProductRepository productRepository){
         this.subscriptionRepository = subscriptionRepository;
-    }
-
-    // @Valid checker om request body's værdier passer ind i CreateSubscriptionRequest recorden. Ellers rejecter den.
-    @PostMapping
-    public Subscription createSubscription(@Valid @RequestBody CreateSubscriptionRequest subscriptionRequest ){
-        Subscription subscription = subscriptionRepository.saveSubscription(subscriptionRequest);
-        return subscription;
+        this.productRepository = productRepository;
     }
 
     @GetMapping("/{licenseKey}")
@@ -69,6 +66,13 @@ public class SubscriptionController {
     public List<Subscription> getSubscriptionsForUser(@RequestParam int userId){
         List<Subscription> subscriptions = subscriptionRepository.getSubscriptionsForUser(userId);
         return subscriptions;
+    }
+
+    // @Valid checker om request body's værdier passer ind i CreateSubscriptionRequest recorden. Ellers rejecter den.
+    @PostMapping
+    public Subscription createSubscription(@Valid @RequestBody CreateSubscriptionRequest subscriptionRequest ){
+        Subscription subscription = subscriptionRepository.saveSubscription(subscriptionRequest);
+        return subscription;
     }
 
     // Product til subscription assigner
@@ -103,8 +107,14 @@ public class SubscriptionController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This serial number is already linked to a license");
         }
 
+        // Check om license key har for mange linked
+        if (!subscriptionRepository.isSubscriptionUnderMaxDevices(assignmentRequest.licenseKey())){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This license key has too many active devices linked");
+        }
+
         try {
             subscriptionRepository.assignProduct(assignmentRequest.licenseKey(), assignmentRequest.serialNumber());
+            productRepository.updateProductStatus(assignmentRequest.serialNumber(), ProductStatusType.ACTIVE);
         }
 
         // Håndterer det meget usandsynlige edge case af to assignments af de samme produkt og licens key bliver sendt på præcis samme tid.

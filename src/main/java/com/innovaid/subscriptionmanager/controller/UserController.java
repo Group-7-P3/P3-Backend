@@ -30,19 +30,6 @@ public class UserController {
         this.userRepository = userRepository;
     }
 
-    @PostMapping 
-    public User createUser(@Valid @RequestBody CreateUserRequest createUserRequest){
-        try {
-            User user = userRepository.createUser(createUserRequest);
-            return user;
-        }
-        catch (DataIntegrityViolationException e){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Group name does not exist in database");
-        }
-        
-        
-    }
-
     @GetMapping("/{id}")
     public User getUser(@PathVariable int id){
         try {
@@ -58,5 +45,16 @@ public class UserController {
     public List<String> getGroups(){
         List<String> groups = userRepository.getGroups();
         return groups;
+    }
+
+    @PostMapping 
+    public User createUser(@Valid @RequestBody CreateUserRequest createUserRequest){
+        try {
+            User user = userRepository.createUser(createUserRequest);
+            return user;
+        }
+        catch (DataIntegrityViolationException e){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Group name does not exist in database");
+        }
     }
 }
