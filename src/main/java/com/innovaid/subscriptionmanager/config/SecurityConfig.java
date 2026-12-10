@@ -1,7 +1,8 @@
 package com.innovaid.subscriptionmanager.config;
 
-import org.springframework.beans.factory.annotation.Configurable;
+
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -10,14 +11,16 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.innovaid.subscriptionmanager.security.JwtAuthenticationFilter;
 
-@Configurable
+
+
+@Configuration 
 @EnableWebSecurity
 public class SecurityConfig {
 
-  private final JwtAuthenticationFilter jwtAuthenticationFilter;
+  private final ApiKeyFilter apiKeyFilter;
 
-  public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
-    this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+  public SecurityConfig(ApiKeyFilter apiKeyFilter) {
+    this.apiKeyFilter = apiKeyFilter;
   }
 
   @Bean
@@ -28,10 +31,11 @@ public class SecurityConfig {
             .sessionCreationPolicy(SessionCreationPolicy.STATELESS) // No sessions
         )
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/api/auth/**").permitAll() // Public login/register endpoints
+          // "/api/subscriptions" og "/error" skal FJERNES ved final release. KUN til testing!
+            .requestMatchers( "/error").permitAll() // Public login/register endpoints
             .anyRequest().authenticated())
         // Insert your custom token filter before the standard authentication filter
-        .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        .addFilterBefore(apiKeyFilter, UsernamePasswordAuthenticationFilter.class);
 
     return http.build();
   }
