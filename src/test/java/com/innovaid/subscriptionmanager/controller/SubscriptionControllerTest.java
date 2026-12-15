@@ -246,7 +246,7 @@ class SubscriptionControllerTest {
                 { "licenseKey": "1" }
                 """))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.licenseKey").value(1));
+            .andExpect(jsonPath("$.licenseKey").value("1"));
     }
 
     @Test
@@ -386,6 +386,19 @@ class SubscriptionControllerTest {
                 { "type": "pro+", "expiresAt": "2099-01-01", "customerId": 1, "autoRenew": false }
                 """))
             .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(subscriptionRepository);
+    }
+
+    @Test
+    void createSubscription_plusWithoutExpiresAt_returns400() throws Exception {
+        mockMvc.perform(post("/api/subscription")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                { "userId": 1, "type": "pro+", "customerId": 1, "autoRenew": false }
+                """))
+            .andExpect(status().isBadRequest())
+            .andExpect(status().reason("expiresAt is required for home+ and pro+"));
 
         verifyNoInteractions(subscriptionRepository);
     }

@@ -29,6 +29,7 @@ public class SubscriptionRepository {
     // Laver et subscription object og putter alle elementerne fre row'et ind i objektet.
     private Subscription subscriptionRowMapper (ResultSet rs, int rowNum) throws SQLException {
         Subscription subscription = new Subscription();
+        subscription.setId(rs.getInt("id"));
         subscription.setLicenseKey(rs.getString("license_key"));
         subscription.setUserId(rs.getInt("end_user_id"));
         subscription.setType(SubscriptionType.getTypeFromString(rs.getString("type")));
@@ -105,6 +106,9 @@ public class SubscriptionRepository {
     public Boolean isSubscriptionExpired(String licenseKey){
         Subscription subscription = getSubscription(licenseKey);
         boolean expired;
+        if (subscription.getExpiresAt() == null){
+            return false;
+        }
         if (LocalDate.now(ZoneId.of("Europe/Copenhagen")).isAfter(subscription.getExpiresAt())){
             expired = true;
         }

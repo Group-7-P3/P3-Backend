@@ -8,7 +8,7 @@ import java.time.LocalDate;
 public record CreateSubscriptionRequest (
     @NotNull Integer userId,
     @NotNull SubscriptionType type,
-    @NotNull @FutureOrPresent LocalDate expiresAt,
+    @FutureOrPresent LocalDate expiresAt,
     @NotNull Integer customerId,
     @NotNull Boolean autoRenew
 ){}
