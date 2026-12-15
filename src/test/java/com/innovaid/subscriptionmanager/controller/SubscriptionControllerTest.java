@@ -52,7 +52,7 @@ class SubscriptionControllerTest {
     void assignProduct_expired_returns403() throws Exception {
         when(subscriptionRepository.isSubscriptionExpired(1)).thenReturn(true);
 
-        mockMvc.perform(post("/api/subscriptions/assign-product")
+        mockMvc.perform(post("/api/subscription/assign-product")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     { "licenseKey": 1, "serialNumber": 7 }
@@ -65,7 +65,7 @@ class SubscriptionControllerTest {
     void assignProduct_licenseKeyNotFound_returns404() throws Exception {
         when(subscriptionRepository.isSubscriptionExpired(1)).thenThrow(new EmptyResultDataAccessException(1));
 
-        mockMvc.perform(post("/api/subscriptions/assign-product")
+        mockMvc.perform(post("/api/subscription/assign-product")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1, "serialNumber": 7 }
@@ -78,7 +78,7 @@ class SubscriptionControllerTest {
     void assignProduct_licenseKeyAndSerialNumberLinked_returns409() throws Exception {
         when(subscriptionRepository.isLicenseKeyAndSerialNumberLinked(1, 7)).thenReturn(true);
 
-        mockMvc.perform(post("/api/subscriptions/assign-product")
+        mockMvc.perform(post("/api/subscription/assign-product")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1, "serialNumber": 7 }
@@ -91,7 +91,7 @@ class SubscriptionControllerTest {
     void assignProduct_serialNumberLinked_returns409() throws Exception {
         when(subscriptionRepository.isSerialNumberLinked(7)).thenReturn(true);
 
-        mockMvc.perform(post("/api/subscriptions/assign-product")
+        mockMvc.perform(post("/api/subscription/assign-product")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1, "serialNumber": 7 }
@@ -104,7 +104,7 @@ class SubscriptionControllerTest {
     void assignProduct_subscriptionsOverMaxDevices_returns409() throws Exception {
         when(subscriptionRepository.isSubscriptionUnderMaxDevices(1)).thenReturn(false);
 
-        mockMvc.perform(post("/api/subscriptions/assign-product")
+        mockMvc.perform(post("/api/subscription/assign-product")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1, "serialNumber": 7 }
@@ -117,7 +117,7 @@ class SubscriptionControllerTest {
     void assignProduct_duplicateInsertFail_returns409() throws Exception {
         doThrow(new DuplicateKeyException("duplicate")).when(subscriptionRepository).assignProduct(1, 7);
 
-        mockMvc.perform(post("/api/subscriptions/assign-product")
+        mockMvc.perform(post("/api/subscription/assign-product")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1, "serialNumber": 7 }
@@ -130,7 +130,7 @@ class SubscriptionControllerTest {
     void assignProduct_serialNumberNotFound_returns404() throws Exception {
         doThrow(new DataIntegrityViolationException("not found")).when(subscriptionRepository).assignProduct(1, 7);
 
-        mockMvc.perform(post("/api/subscriptions/assign-product")
+        mockMvc.perform(post("/api/subscription/assign-product")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1, "serialNumber": 7 }
@@ -141,7 +141,7 @@ class SubscriptionControllerTest {
 
     @Test 
     void assignProduct_success_returns200() throws Exception {
-        mockMvc.perform(post("/api/subscriptions/assign-product")
+        mockMvc.perform(post("/api/subscription/assign-product")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1, "serialNumber": 7 }
@@ -154,7 +154,7 @@ class SubscriptionControllerTest {
 
     @Test
     void assignProduct_missingSerialNumber_returns400() throws Exception {
-        mockMvc.perform(post("/api/subscriptions/assign-product")
+        mockMvc.perform(post("/api/subscription/assign-product")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1 }
@@ -164,7 +164,7 @@ class SubscriptionControllerTest {
 
     @Test 
     void assignProduct_missingLicenseKey_returns400() throws Exception {
-        mockMvc.perform(post("/api/subscriptions/assign-product")
+        mockMvc.perform(post("/api/subscription/assign-product")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "serialNumber": 7 }
@@ -177,7 +177,7 @@ class SubscriptionControllerTest {
     @Test 
     void linkPayment_success_returns200() throws Exception {
 
-        mockMvc.perform(post("/api/subscriptions/link-payment")
+        mockMvc.perform(post("/api/subscription/link-payment")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1, "paymentProvider": "Stripe", "externalPaymentReference": "user123" }
@@ -191,7 +191,7 @@ class SubscriptionControllerTest {
     void linkPayment_licenseKeyNotFound_returns404() throws Exception {
         when(subscriptionRepository.linkPayment("stripe", "user123", 1)).thenThrow(new EmptyResultDataAccessException(1));
 
-        mockMvc.perform(post("/api/subscriptions/link-payment")
+        mockMvc.perform(post("/api/subscription/link-payment")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1, "paymentProvider": "Stripe", "externalPaymentReference": "user123" }
@@ -202,7 +202,7 @@ class SubscriptionControllerTest {
 
     @Test 
     void linkPayment_missingLicenseKey_returns400() throws Exception {
-        mockMvc.perform(post("/api/subscriptions/link-payment")
+        mockMvc.perform(post("/api/subscription/link-payment")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "paymentProvider": "Stripe", "externalPaymentReference": "user123" }
@@ -212,7 +212,7 @@ class SubscriptionControllerTest {
 
     @Test 
     void linkPayment_missingPaymentProvider_returns400() throws Exception {
-        mockMvc.perform(post("/api/subscriptions/link-payment")
+        mockMvc.perform(post("/api/subscription/link-payment")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1, "externalPaymentReference": "user123" }
@@ -222,7 +222,7 @@ class SubscriptionControllerTest {
 
     @Test 
     void linkPayment_missingExternalPaymentReference_returns400() throws Exception {
-        mockMvc.perform(post("/api/subscriptions/link-payment")
+        mockMvc.perform(post("/api/subscription/link-payment")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1, "paymentProvider": "Stripe" }
@@ -238,7 +238,7 @@ class SubscriptionControllerTest {
         sub.setLicenseKey(1);
         when(subscriptionRepository.getSubscription(1)).thenReturn(sub);
 
-        mockMvc.perform(post("/api/subscriptions/lookup")
+        mockMvc.perform(post("/api/subscription/lookup")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1 }
@@ -251,7 +251,7 @@ class SubscriptionControllerTest {
     void lookup_licenseKeyNotFound_returns404() throws Exception {
         when(subscriptionRepository.getSubscription(1)).thenThrow(new EmptyResultDataAccessException(1));
 
-        mockMvc.perform(post("/api/subscriptions/lookup")
+        mockMvc.perform(post("/api/subscription/lookup")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1 }
@@ -261,7 +261,7 @@ class SubscriptionControllerTest {
 
     @Test
     void lookup_missingLicenseKey_returns400() throws Exception {
-        mockMvc.perform(post("/api/subscriptions/lookup")
+        mockMvc.perform(post("/api/subscription/lookup")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { }
@@ -275,7 +275,7 @@ class SubscriptionControllerTest {
     void isExpired_returns200() throws Exception {
         when(subscriptionRepository.isSubscriptionExpired(1)).thenReturn(true);
 
-        mockMvc.perform(post("/api/subscriptions/is-expired")
+        mockMvc.perform(post("/api/subscription/is-expired")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1 }
@@ -288,7 +288,7 @@ class SubscriptionControllerTest {
     void isExpired_licenseKeyNotFound_returns404() throws Exception {
         when(subscriptionRepository.isSubscriptionExpired(1)).thenThrow(new EmptyResultDataAccessException(1));
 
-        mockMvc.perform(post("/api/subscriptions/is-expired")
+        mockMvc.perform(post("/api/subscription/is-expired")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 { "licenseKey": 1 }
@@ -308,14 +308,14 @@ class SubscriptionControllerTest {
 
         when(subscriptionRepository.getSubscriptionsForUser(1)).thenReturn(List.of(sub1, sub2));
 
-        mockMvc.perform(get("/api/subscriptions").param("userId", "1"))
+        mockMvc.perform(get("/api/subscription").param("userId", "1"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(2));
     }
 
     @Test 
     void getSubscription_list_returns400() throws Exception {
-        mockMvc.perform(get("/api/subscriptions"))
+        mockMvc.perform(get("/api/subscription"))
             .andExpect(status().isBadRequest());
 
         verifyNoInteractions(subscriptionRepository);

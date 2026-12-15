@@ -27,7 +27,7 @@ import com.innovaid.subscriptionmanager.repository.SubscriptionRepository;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/subscriptions")
+@RequestMapping("/api/subscription")
 public class SubscriptionController {
 
     private final SubscriptionRepository subscriptionRepository;
