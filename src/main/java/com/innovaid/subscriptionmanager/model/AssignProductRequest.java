@@ -1,8 +1,9 @@
 package com.innovaid.subscriptionmanager.model;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record AssignProductRequest (
-    @NotNull Integer licenseKey,
+    @NotBlank String licenseKey,
     @NotNull Integer serialNumber
 ){}

@@ -4,10 +4,12 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 
+
+
 // Dummy data
 public class Subscription{
 
-    private int licenseKey;
+    private String licenseKey;
     private int userId;
     private SubscriptionType type;
     private OffsetDateTime createdAt; // 
@@ -19,7 +21,7 @@ public class Subscription{
     private String externalPaymentReference;
 
     Subscription(
-        int licenseKey,
+        String licenseKey,
         int userId,
         SubscriptionType type,
         OffsetDateTime createdAt,
@@ -47,7 +49,7 @@ public class Subscription{
 
     // Getter functions to keep fields private;
 
-    public int getLicenseKey(){
+    public String getLicenseKey(){
         return this.licenseKey;
     }
 
@@ -89,7 +91,7 @@ public class Subscription{
 
     // Setter functions to keep fields private;
 
-    public void setLicenseKey(int licenseKey){
+    public void setLicenseKey(String licenseKey){
         this.licenseKey = licenseKey;
     }
 

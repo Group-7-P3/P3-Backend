@@ -29,7 +29,7 @@ public class SubscriptionRepository {
     // Laver et subscription object og putter alle elementerne fre row'et ind i objektet.
     private Subscription subscriptionRowMapper (ResultSet rs, int rowNum) throws SQLException {
         Subscription subscription = new Subscription();
-        subscription.setLicenseKey(rs.getInt("license_key"));
+        subscription.setLicenseKey(rs.getString("license_key"));
         subscription.setUserId(rs.getInt("end_user_id"));
         subscription.setType(SubscriptionType.getTypeFromString(rs.getString("type")));
         subscription.setCreatedAt(rs.getObject("created_at", OffsetDateTime.class));
@@ -56,7 +56,7 @@ public class SubscriptionRepository {
         return subscription;
     }
 
-    public void assignProduct(int licenseKey, int serialNumber){
+    public void assignProduct(String licenseKey, int serialNumber){
         jdbcTemplate.update(
             "INSERT INTO subscription_to_product (license_key, serial_number) VALUES (?, ?)",
             licenseKey,
@@ -64,7 +64,7 @@ public class SubscriptionRepository {
         );
     }
 
-    public Subscription linkPayment(String paymentProvider, String externalPaymentReference, int licenseKey){
+    public Subscription linkPayment(String paymentProvider, String externalPaymentReference, String licenseKey){
         Subscription subscription = jdbcTemplate.queryForObject(
             "UPDATE subscription SET payment_provider = ?, external_payment_reference = ? WHERE license_key = ? RETURNING *",
             this::subscriptionRowMapper,
@@ -83,7 +83,7 @@ public class SubscriptionRepository {
         return exists;
     }
 
-    public boolean isLicenseKeyAndSerialNumberLinked(int licenseKey, int serialNumber){
+    public boolean isLicenseKeyAndSerialNumberLinked(String licenseKey, int serialNumber){
         boolean exists = jdbcTemplate.queryForObject(
             "SELECT EXISTS (SELECT 1 FROM subscription_to_product WHERE license_key = ? AND serial_number = ?)",
             Boolean.class,
@@ -92,7 +92,7 @@ public class SubscriptionRepository {
         return exists;
     }
 
-    public Subscription getSubscription(int licenseKey){
+    public Subscription getSubscription(String licenseKey){
         Subscription subscription = 
         jdbcTemplate.queryForObject(
             "SELECT * FROM subscription WHERE license_key = ?",
@@ -102,7 +102,7 @@ public class SubscriptionRepository {
         return subscription;
     }
 
-    public Boolean isSubscriptionExpired(int licenseKey){
+    public Boolean isSubscriptionExpired(String licenseKey){
         Subscription subscription = getSubscription(licenseKey);
         boolean expired;
         if (LocalDate.now(ZoneId.of("Europe/Copenhagen")).isAfter(subscription.getExpiresAt())){
@@ -114,7 +114,7 @@ public class SubscriptionRepository {
         return expired; 
     }
 
-    public boolean isSubscriptionUnderMaxDevices(int licenseKey){
+    public boolean isSubscriptionUnderMaxDevices(String licenseKey){
         Subscription subscription = getSubscription(licenseKey);
         boolean under = false;
 
