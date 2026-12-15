@@ -30,7 +30,7 @@ public class SubscriptionRepository {
     private Subscription subscriptionRowMapper (ResultSet rs, int rowNum) throws SQLException {
         Subscription subscription = new Subscription();
         subscription.setLicenseKey(rs.getInt("license_key"));
-        subscription.setUserId(rs.getInt("user_id"));
+        subscription.setUserId(rs.getInt("end_user_id"));
         subscription.setType(SubscriptionType.getTypeFromString(rs.getString("type")));
         subscription.setCreatedAt(rs.getObject("created_at", OffsetDateTime.class));
         subscription.setUpdatedAt(rs.getObject("updated_at", OffsetDateTime.class));
@@ -44,7 +44,7 @@ public class SubscriptionRepository {
 
     public Subscription saveSubscription(CreateSubscriptionRequest subscriptionRequest){
         Subscription subscription = jdbcTemplate.queryForObject(
-            "INSERT INTO subscription (user_id, type, expires_at, customer_id, \"auto_renew\") " +
+            "INSERT INTO subscription (end_user_id, type, expires_at, customer_id, \"auto_renew\") " +
             "VALUES (?, ?::subscription_type, ?, ?, ?) RETURNING *",
             this::subscriptionRowMapper,
             subscriptionRequest.userId(),
@@ -137,7 +137,7 @@ public class SubscriptionRepository {
     public List<Subscription> getSubscriptionsForUser(int userId){
         List<Subscription> subscriptions = 
         jdbcTemplate.query(
-            "SELECT * FROM subscription WHERE user_id = ?", 
+            "SELECT * FROM subscription WHERE end_user_id = ?", 
             this::subscriptionRowMapper,
             userId
         );

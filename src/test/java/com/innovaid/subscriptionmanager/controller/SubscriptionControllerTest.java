@@ -1,5 +1,6 @@
 package com.innovaid.subscriptionmanager.controller;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -22,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.innovaid.subscriptionmanager.model.CreateSubscriptionRequest;
 import com.innovaid.subscriptionmanager.model.ProductStatusType;
 import com.innovaid.subscriptionmanager.model.Subscription;
 import com.innovaid.subscriptionmanager.repository.ProductRepository;
@@ -316,6 +318,73 @@ class SubscriptionControllerTest {
     @Test 
     void getSubscription_list_returns400() throws Exception {
         mockMvc.perform(get("/api/subscription"))
+            .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(subscriptionRepository);
+    }
+    
+    // POST subscription (create)
+
+    @Test
+    void createSubscription_returns200() throws Exception {
+        Subscription sub = new Subscription();
+        sub.setLicenseKey(1);
+        when(subscriptionRepository.saveSubscription(any(CreateSubscriptionRequest.class))).thenReturn(sub);
+
+        mockMvc.perform(post("/api/subscription")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                { "userId": 1, "type": "pro+", "expiresAt": "2099-01-01", "customerId": 1, "autoRenew": false }
+                """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.licenseKey").value(1));
+    }
+
+    @Test
+    void createSubscription_userNotFound_returns404() throws Exception {
+        when(subscriptionRepository.saveSubscription(any(CreateSubscriptionRequest.class)))
+            .thenThrow(new DataIntegrityViolationException("fk"));
+
+        mockMvc.perform(post("/api/subscription")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                { "userId": 999, "type": "pro+", "expiresAt": "2099-01-01", "customerId": 1, "autoRenew": false }
+                """))
+            .andExpect(status().isNotFound())
+            .andExpect(status().reason("User does not exist (userId not found)"));
+    }
+
+    @Test
+    void createSubscription_invalidType_returns400() throws Exception {
+        mockMvc.perform(post("/api/subscription")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                { "userId": 1, "type": "gold", "expiresAt": "2099-01-01", "customerId": 1, "autoRenew": false }
+                """))
+            .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(subscriptionRepository);
+    }
+
+    @Test
+    void createSubscription_expiresInPast_returns400() throws Exception {
+        mockMvc.perform(post("/api/subscription")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                { "userId": 1, "type": "pro+", "expiresAt": "2020-01-01", "customerId": 1, "autoRenew": false }
+                """))
+            .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(subscriptionRepository);
+    }
+
+    @Test
+    void createSubscription_missingUserId_returns400() throws Exception {
+        mockMvc.perform(post("/api/subscription")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                { "type": "pro+", "expiresAt": "2099-01-01", "customerId": 1, "autoRenew": false }
+                """))
             .andExpect(status().isBadRequest());
 
         verifyNoInteractions(subscriptionRepository);

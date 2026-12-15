@@ -72,13 +72,17 @@ public class SubscriptionController {
     // @Valid checker om request body's værdier passer ind i CreateSubscriptionRequest recorden. Ellers rejecter den.
     @PostMapping
     public Subscription createSubscription(@Valid @RequestBody CreateSubscriptionRequest subscriptionRequest ){
-        Subscription subscription = subscriptionRepository.saveSubscription(subscriptionRequest);
-        return subscription;
+        try {
+            Subscription subscription = subscriptionRepository.saveSubscription(subscriptionRequest);
+            return subscription;
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User does not exist (userId not found)");
+        }
     }
 
     // Product til subscription assigner
 
-    /**
+    /** 
      * Creates an entry in the subscription_to_product table, linking a serialNumber to a licenseKey.
      * @param assignmentRequest asdadsa
      * 
