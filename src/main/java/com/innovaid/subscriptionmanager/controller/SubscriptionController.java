@@ -17,6 +17,7 @@ import java.util.List;
 
 import com.innovaid.subscriptionmanager.model.AssignProductRequest;
 import com.innovaid.subscriptionmanager.model.CreateSubscriptionRequest;
+import com.innovaid.subscriptionmanager.model.LicenseKeyRequest;
 import com.innovaid.subscriptionmanager.model.LinkPaymentRequest;
 import com.innovaid.subscriptionmanager.model.ProductStatusType;
 import com.innovaid.subscriptionmanager.model.Subscription;
@@ -37,10 +38,10 @@ public class SubscriptionController {
         this.productRepository = productRepository;
     }
 
-    @GetMapping("/{licenseKey}")
-    public Subscription getSubscription(@PathVariable int licenseKey){
+    @PostMapping("/lookup")
+    public Subscription getSubscription(@Valid @RequestBody LicenseKeyRequest licenseKeyRequest){
         try {
-            Subscription subscription = subscriptionRepository.getSubscription(licenseKey);
+            Subscription subscription = subscriptionRepository.getSubscription(licenseKeyRequest.licenseKey());
             return subscription;
         }
         // Catch license_key ikke eksisterer
@@ -49,11 +50,11 @@ public class SubscriptionController {
         } 
     }
     
-    @GetMapping("/{licenseKey}/isExpired")
-    public Boolean isSubscriptionExpired(@PathVariable int licenseKey){
+    @PostMapping("/is-expired")
+    public Boolean isSubscriptionExpired(@Valid @RequestBody LicenseKeyRequest licenseKeyRequest){
         boolean expired;
         try {
-            expired = subscriptionRepository.isSubscriptionExpired(licenseKey);
+            expired = subscriptionRepository.isSubscriptionExpired(licenseKeyRequest.licenseKey());
         }
         catch (EmptyResultDataAccessException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "License key not found");

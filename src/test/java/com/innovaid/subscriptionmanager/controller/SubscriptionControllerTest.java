@@ -230,24 +230,69 @@ class SubscriptionControllerTest {
             .andExpect(status().isBadRequest());
     }
 
-    // GET subscription test;
-    
-    @Test 
-    void getSubscription_single_returns200() throws  Exception {
+    // POST subscription lookup
+
+    @Test
+    void lookup_returns200() throws Exception {
         Subscription sub = new Subscription();
         sub.setLicenseKey(1);
         when(subscriptionRepository.getSubscription(1)).thenReturn(sub);
 
-        mockMvc.perform(get("/api/subscriptions/1"))
+        mockMvc.perform(post("/api/subscriptions/lookup")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                { "licenseKey": 1 }
+                """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.licenseKey").value(1));
     }
 
-    @Test 
-    void getSubscription_single_returns404() throws Exception {
+    @Test
+    void lookup_licenseKeyNotFound_returns404() throws Exception {
         when(subscriptionRepository.getSubscription(1)).thenThrow(new EmptyResultDataAccessException(1));
 
-        mockMvc.perform(get("/api/subscriptions/1"))
+        mockMvc.perform(post("/api/subscriptions/lookup")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                { "licenseKey": 1 }
+                """))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void lookup_missingLicenseKey_returns400() throws Exception {
+        mockMvc.perform(post("/api/subscriptions/lookup")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                { }
+                """))
+            .andExpect(status().isBadRequest());
+    }
+
+    // POST subscription is-expired
+
+    @Test
+    void isExpired_returns200() throws Exception {
+        when(subscriptionRepository.isSubscriptionExpired(1)).thenReturn(true);
+
+        mockMvc.perform(post("/api/subscriptions/is-expired")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                { "licenseKey": 1 }
+                """))
+            .andExpect(status().isOk())
+            .andExpect(content().string("true"));
+    }
+
+    @Test
+    void isExpired_licenseKeyNotFound_returns404() throws Exception {
+        when(subscriptionRepository.isSubscriptionExpired(1)).thenThrow(new EmptyResultDataAccessException(1));
+
+        mockMvc.perform(post("/api/subscriptions/is-expired")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                { "licenseKey": 1 }
+                """))
             .andExpect(status().isNotFound());
     }
 
@@ -276,24 +321,6 @@ class SubscriptionControllerTest {
         verifyNoInteractions(subscriptionRepository);
     }
 
-    // GET subscription isExpired test;
-
-    @Test 
-    void getIsSubscriptionExpired_returns200() throws Exception {
-        when(subscriptionRepository.isSubscriptionExpired(1)).thenReturn(true);
-
-        mockMvc.perform(get("/api/subscriptions/1/isExpired"))
-            .andExpect(status().isOk())
-            .andExpect(content().string("true"));
-    }
-
-    @Test
-    void getIsSubscriptionExpired_licenseKeyNotFound_returns404() throws Exception {
-        when(subscriptionRepository.isSubscriptionExpired(1)).thenThrow(new EmptyResultDataAccessException(1));
-
-        mockMvc.perform(get("/api/subscriptions/1/isExpired"))
-            .andExpect(status().isNotFound());
-    }
 
 
 
