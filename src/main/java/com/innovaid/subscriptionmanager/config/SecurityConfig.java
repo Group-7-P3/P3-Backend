@@ -31,7 +31,7 @@ public class SecurityConfig {
             .sessionCreationPolicy(SessionCreationPolicy.STATELESS) // No sessions
         )
         .authorizeHttpRequests(auth -> auth
-          // "/api/subscriptions" og "/error" skal FJERNES ved final release. KUN til testing!
+          // "/api/subscription" og "/error" skal FJERNES ved final release. KUN til testing!
             .requestMatchers( "/error").permitAll() // Public login/register endpoints
             .anyRequest().authenticated())
         // Insert your custom token filter before the standard authentication filter

@@ -17,16 +17,18 @@ import java.util.List;
 
 import com.innovaid.subscriptionmanager.model.AssignProductRequest;
 import com.innovaid.subscriptionmanager.model.CreateSubscriptionRequest;
+import com.innovaid.subscriptionmanager.model.LicenseKeyRequest;
 import com.innovaid.subscriptionmanager.model.LinkPaymentRequest;
 import com.innovaid.subscriptionmanager.model.ProductStatusType;
 import com.innovaid.subscriptionmanager.model.Subscription;
+import com.innovaid.subscriptionmanager.model.SubscriptionType;
 import com.innovaid.subscriptionmanager.repository.ProductRepository;
 import com.innovaid.subscriptionmanager.repository.SubscriptionRepository;
 
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/subscriptions")
+@RequestMapping("/api/subscription")
 public class SubscriptionController {
 
     private final SubscriptionRepository subscriptionRepository;
@@ -37,10 +39,10 @@ public class SubscriptionController {
         this.productRepository = productRepository;
     }
 
-    @GetMapping("/{licenseKey}")
-    public Subscription getSubscription(@PathVariable int licenseKey){
+    @PostMapping("/lookup")
+    public Subscription getSubscription(@Valid @RequestBody LicenseKeyRequest licenseKeyRequest){
         try {
-            Subscription subscription = subscriptionRepository.getSubscription(licenseKey);
+            Subscription subscription = subscriptionRepository.getSubscription(licenseKeyRequest.licenseKey());
             return subscription;
         }
         // Catch license_key ikke eksisterer
@@ -49,11 +51,11 @@ public class SubscriptionController {
         } 
     }
     
-    @GetMapping("/{licenseKey}/isExpired")
-    public Boolean isSubscriptionExpired(@PathVariable int licenseKey){
+    @PostMapping("/is-expired")
+    public Boolean isSubscriptionExpired(@Valid @RequestBody LicenseKeyRequest licenseKeyRequest){
         boolean expired;
         try {
-            expired = subscriptionRepository.isSubscriptionExpired(licenseKey);
+            expired = subscriptionRepository.isSubscriptionExpired(licenseKeyRequest.licenseKey());
         }
         catch (EmptyResultDataAccessException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "License key not found");
@@ -71,13 +73,22 @@ public class SubscriptionController {
     // @Valid checker om request body's værdier passer ind i CreateSubscriptionRequest recorden. Ellers rejecter den.
     @PostMapping
     public Subscription createSubscription(@Valid @RequestBody CreateSubscriptionRequest subscriptionRequest ){
-        Subscription subscription = subscriptionRepository.saveSubscription(subscriptionRequest);
-        return subscription;
+        // check om subscription request har en udløbsdato og den så er home+ eller pro+
+        if (subscriptionRequest.expiresAt() == null && (subscriptionRequest.type() == SubscriptionType.HOME_PLUS || subscriptionRequest.type() == SubscriptionType.PRO_PLUS)){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "expiresAt is required for home+ and pro+");
+        }
+        
+        try {
+            Subscription subscription = subscriptionRepository.saveSubscription(subscriptionRequest);
+            return subscription;
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User does not exist (userId not found)");
+        }
     }
 
     // Product til subscription assigner
 
-    /**
+    /** 
      * Creates an entry in the subscription_to_product table, linking a serialNumber to a licenseKey.
      * @param assignmentRequest asdadsa
      * 

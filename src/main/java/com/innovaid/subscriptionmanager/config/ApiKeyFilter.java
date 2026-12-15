@@ -23,8 +23,6 @@ public class ApiKeyFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        // Jeg ved ikke hvad halvdelen af det her lort gør
-
         String requestApiKey = request.getHeader("X-API-Key");
         
         if (apiKey.equals(requestApiKey)){
@@ -33,7 +31,6 @@ public class ApiKeyFilter extends OncePerRequestFilter {
 
             SecurityContextHolder.getContext().setAuthentication(upaToken);
         }
-        
         filterChain.doFilter(request, response);
     }
 }
