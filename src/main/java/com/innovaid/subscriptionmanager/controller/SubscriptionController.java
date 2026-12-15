@@ -21,6 +21,7 @@ import com.innovaid.subscriptionmanager.model.LicenseKeyRequest;
 import com.innovaid.subscriptionmanager.model.LinkPaymentRequest;
 import com.innovaid.subscriptionmanager.model.ProductStatusType;
 import com.innovaid.subscriptionmanager.model.Subscription;
+import com.innovaid.subscriptionmanager.model.SubscriptionType;
 import com.innovaid.subscriptionmanager.repository.ProductRepository;
 import com.innovaid.subscriptionmanager.repository.SubscriptionRepository;
 
@@ -72,6 +73,11 @@ public class SubscriptionController {
     // @Valid checker om request body's værdier passer ind i CreateSubscriptionRequest recorden. Ellers rejecter den.
     @PostMapping
     public Subscription createSubscription(@Valid @RequestBody CreateSubscriptionRequest subscriptionRequest ){
+        // check om subscription request har en udløbsdato og den så er home+ eller pro+
+        if (subscriptionRequest.expiresAt() == null && (subscriptionRequest.type() == SubscriptionType.HOME_PLUS || subscriptionRequest.type() == SubscriptionType.PRO_PLUS)){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "expiresAt is required for home+ and pro+");
+        }
+        
         try {
             Subscription subscription = subscriptionRepository.saveSubscription(subscriptionRequest);
             return subscription;
