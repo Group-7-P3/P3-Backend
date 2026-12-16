@@ -40,6 +40,7 @@ public class SubscriptionRepository {
         subscription.setAutoRenew(rs.getBoolean("auto_renew"));
         subscription.setPaymentProvider(rs.getString("payment_provider"));
         subscription.setExternalPaymentReference(rs.getString("external_payment_reference"));
+        subscription.setArchived(rs.getBoolean("archived"));
         return subscription;
     }
 

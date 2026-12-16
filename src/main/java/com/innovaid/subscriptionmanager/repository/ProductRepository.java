@@ -29,6 +29,7 @@ public class ProductRepository {
         product.setStatusType(ProductStatusType.getTypeFromString(rs.getString("status")));
         product.setCreatedAt(rs.getObject("created_at", OffsetDateTime.class));
         product.setUpdatedAt(rs.getObject("updated_at", OffsetDateTime.class));
+        product.setArchived(rs.getBoolean("archived"));
         return product;
     }
 

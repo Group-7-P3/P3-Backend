@@ -59,24 +59,24 @@ public class ProductControllerTest {
 
     @Test 
     void updateStatus_returns200() throws Exception {
-        when(productRepository.updateProductStatus(1, ProductStatusType.ARCHIVED)).thenReturn(1);
+        when(productRepository.updateProductStatus(1, ProductStatusType.INACTIVE)).thenReturn(1);
 
         mockMvc.perform(post("/api/product/update-status")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
-                {"serialNumber": 1, "status": "archived" }
+                {"serialNumber": 1, "status": "inactive" }
                 """))
             .andExpect(status().isOk());
     }
 
     @Test 
     void updateStatus_returns404() throws Exception {
-        when(productRepository.updateProductStatus(1, ProductStatusType.ARCHIVED)).thenReturn(0);
+        when(productRepository.updateProductStatus(1, ProductStatusType.INACTIVE)).thenReturn(0);
 
         mockMvc.perform(post("/api/product/update-status")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
-                { "serialNumber": 1, "status": "archived" }
+                { "serialNumber": 1, "status": "inactive" }
                 """))
             .andExpect(status().isNotFound());
     }

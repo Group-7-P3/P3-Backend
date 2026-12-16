@@ -20,6 +20,7 @@ public class Subscription{
     private boolean autoRenew;
     private String paymentProvider;
     private String externalPaymentReference;
+    private boolean archived;
 
     Subscription(
         int id,
@@ -32,7 +33,8 @@ public class Subscription{
         int customerId,
         boolean autoRenew,
         String paymentProvider,
-        String externalPaymentReference
+        String externalPaymentReference,
+        boolean archived
     ){
         this.id = id;
         this.licenseKey = licenseKey;
@@ -45,6 +47,8 @@ public class Subscription{
         this.autoRenew = autoRenew;
         this.paymentProvider = paymentProvider;
         this.externalPaymentReference = externalPaymentReference;
+        this.archived = archived;
+
     }
 
     // Parameter-less constructor for setting values with spring
@@ -96,6 +100,10 @@ public class Subscription{
         return this.externalPaymentReference;
     }
 
+    public boolean getArchived(){
+        return this.archived;
+    }
+
     // Setter functions to keep fields private;
 
     public void setId(int id){
@@ -140,6 +148,10 @@ public class Subscription{
 
     public void setExternalPaymentReference(String externalPaymentReference){
         this.externalPaymentReference = externalPaymentReference;
+    }
+
+    public void setArchived(boolean archived){
+        this.archived = archived;
     }
 
 }
