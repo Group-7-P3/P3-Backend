@@ -9,17 +9,20 @@ public class Product {
     private ProductStatusType statusType;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
+    private boolean archived;
 
     Product(
         int serialNumber,
         ProductStatusType statusType,
         OffsetDateTime createdAt,
-        OffsetDateTime updatedAt
+        OffsetDateTime updatedAt,
+        boolean archived
     ){
         this.serialNumber = serialNumber;
         this.statusType = statusType;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.archived = archived;
     }
 
     public Product(){};
@@ -40,6 +43,10 @@ public class Product {
         return this.updatedAt;
     }
 
+    public boolean getArchived(){
+        return this.archived;
+    }
+
     public void setSerialNumber(int serialNumber){
         this.serialNumber = serialNumber;
     }
@@ -54,5 +61,9 @@ public class Product {
 
     public void setUpdatedAt(OffsetDateTime updatedAt){
         this.updatedAt = updatedAt;
+    }
+
+    public void setArchived(boolean archived){
+        this.archived = archived;
     }
 }

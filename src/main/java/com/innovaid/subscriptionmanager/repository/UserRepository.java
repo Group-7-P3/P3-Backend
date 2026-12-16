@@ -26,6 +26,7 @@ public class UserRepository {
         user.setManagedBy(rs.getString("managed_by"));
         user.setCreatedAt(rs.getObject("created_at", OffsetDateTime.class));
         user.setUpdatedAt(rs.getObject("updated_at", OffsetDateTime.class));
+        user.setArchived(rs.getBoolean("archived"));           
         return user;
     }
 
