@@ -61,6 +61,13 @@ class ProductIT {
         .andExpect(status().is4xxClientError());
   }
 
+  @Test
+  void wrongApiKey_isRejected() throws Exception {
+    mockMvc.perform(
+      get("/api/product/123")
+        .header("X-API-Key", "ThisIsNotTheRightKey"))
+        .andExpect(status().is4xxClientError());
+  }
   /**
    * verifies that a new created product can be retrieved via. GET
    * First it sends a POST request with a unique serialNumber (456 just cause) and

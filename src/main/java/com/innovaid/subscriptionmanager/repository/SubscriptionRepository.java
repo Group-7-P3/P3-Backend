@@ -26,7 +26,7 @@ public class SubscriptionRepository {
     }
 
     // Custom Row-til-object mapper
-    // Laver et subscription object og putter alle elementerne fre row'et ind i objektet.
+    // Laver et subscription object og putter alle elementerne fra row'et ind i objektet.
     private Subscription subscriptionRowMapper (ResultSet rs, int rowNum) throws SQLException {
         Subscription subscription = new Subscription();
         subscription.setId(rs.getInt("id"));
