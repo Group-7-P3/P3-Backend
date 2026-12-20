@@ -30,7 +30,7 @@ import java.time.OffsetDateTime;
 @AutoConfigureMockMvc
 @Testcontainers
 
-public class activityIT {
+public class ActivityIT {
       @SuppressWarnings("resource")
   @Container
   static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17").withInitScript("schema.sql");
