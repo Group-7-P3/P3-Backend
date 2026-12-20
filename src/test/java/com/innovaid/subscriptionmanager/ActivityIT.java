@@ -60,13 +60,9 @@ public class ActivityIT {
 
     jdbcTemplate.update("""
     INSERT INTO "user" (id, managed_by, created_at, updated_at, archived)
-    OVERRIDING SYSTEM VALUE
     VALUES (?, ?, now(), now(), false)
     ON CONFLICT (id) DO NOTHING
     """, 1, "INNOVAID");
-
-
-
   }
 
   @Test
